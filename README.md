@@ -2,8 +2,6 @@
 
 A [Claude Code](https://claude.com/claude-code) skill that makes a human-sounding voiceover **and fits it to your video**. Free, offline, on your own graphics card.
 
-[![tests](https://github.com/ClaudeTheGoat-max/video-voiceover/actions/workflows/tests.yml/badge.svg)](https://github.com/ClaudeTheGoat-max/video-voiceover/actions/workflows/tests.yml)
-
 https://github.com/user-attachments/assets/1cab9e3a-be45-41dc-9666-6541592f7005
 
 *Turn the sound on (18 seconds, also in [`docs/demo.mp4`](docs/demo.mp4)). Top: the take, as the voice said it. Bottom: the same take, with every line inside its scene. This is what you hear.*
