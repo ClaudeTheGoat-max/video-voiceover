@@ -24,7 +24,7 @@ Making a computer say a sentence is easy now. Making it fit a video is not: the 
 - ffmpeg with the `whisper` and `rubberband` filters. On Windows: `winget install Gyan.FFmpeg`
 - About 8 GB of disk space
 
-Tested on Windows 11 with an RTX 3080 and Python 3.13. On Linux only the automatic tests have run, without the voice model.
+Tested on Windows 11 with an RTX 3080 and Python 3.13. It should work on Linux too, but I have not tried that yet.
 
 ## Install
 
