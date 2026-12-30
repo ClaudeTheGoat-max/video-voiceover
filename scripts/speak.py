@@ -17,7 +17,8 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from common import ROOT, VOICE_MODEL, hear, misheard, words
+from common import hear, misheard, words
+from settings import ROOT, VOICE_MODEL
 
 NATURAL_SPREAD = (2.4, 3.0)     # semitones; a rule of thumb, see README
 STEPS_PER_SECOND = 12.5         # the model makes this many steps for one second of sound

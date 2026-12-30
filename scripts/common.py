@@ -1,24 +1,19 @@
-"""Settings and helpers shared by the scripts: where the models are, ffmpeg, and Whisper."""
+"""Helpers shared by the scripts: ffmpeg, Whisper, words and loudness."""
 import difflib
-import os
 import re
-import shutil
 import subprocess
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-# The models live next to the code unless VOICEOVER_HOME says otherwise.
-HOME = Path(os.environ.get("VOICEOVER_HOME") or ROOT)
-VOICE_MODEL = Path(os.environ.get("VOICEOVER_MODEL") or HOME / "models" / "qwen3-voicedesign")
-WHISPER_MODEL = Path(os.environ.get("VOICEOVER_WHISPER") or HOME / "models" / "ggml-base.en.bin")
+from settings import WHISPER_MODEL, find_ffmpeg
+
 SAMPLE_RATE = 48000
 
 
 def ffmpeg():
-    """Path of the ffmpeg program (set FFMPEG to use another one than the one in PATH)."""
-    found = os.environ.get("FFMPEG") or shutil.which("ffmpeg")
+    """Path of the ffmpeg program."""
+    found = find_ffmpeg()
     if not found:
         raise SystemExit("ffmpeg was not found. Install it, or set FFMPEG to its full path.")
     return found

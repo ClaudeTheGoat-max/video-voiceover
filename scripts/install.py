@@ -7,30 +7,26 @@ Nothing is changed outside this folder. To uninstall, delete the folder."""
 import argparse
 import hashlib
 import os
-import shutil
 import subprocess
 import sys
 import urllib.request
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-HOME = Path(os.environ.get("VOICEOVER_HOME") or ROOT)
+from settings import ROOT, VOICE_MODEL, WHISPER_MODEL, find_ffmpeg, find_program
+
 VENV = ROOT / ".venv"
 PYTHON = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
 TORCH = ["torch==2.11.0", "torchaudio==2.11.0", "--index-url", "https://download.pytorch.org/whl/cu130"]
 VOICE_REPO = "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
 VOICE_REVISION = "5ecdb67327fd37bb2e042aab12ff7391903235d3"
-VOICE_MODEL = Path(os.environ.get("VOICEOVER_MODEL") or HOME / "models" / "qwen3-voicedesign")
 WHISPER_URL = ("https://huggingface.co/ggerganov/whisper.cpp/resolve/"
                "5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.en.bin")
 WHISPER_SHA256 = "a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002"
-WHISPER_MODEL = Path(os.environ.get("VOICEOVER_WHISPER") or HOME / "models" / "ggml-base.en.bin")
 
 
 def missing_ffmpeg():
     """What is wrong with ffmpeg, or nothing."""
-    program = os.environ.get("FFMPEG") or shutil.which("ffmpeg")
+    program = find_ffmpeg()
     if not program:
         return "ffmpeg was not found"
     filters = subprocess.run([program, "-hide_banner", "-filters"], capture_output=True, text=True).stdout.split()
@@ -42,7 +38,7 @@ def packages_ready():
     if not PYTHON.exists():
         return False
     test = "import torch, transformers, librosa, soundfile, importlib.util as u; assert u.find_spec('qwen_tts')"
-    return subprocess.run([PYTHON, "-c", test], capture_output=True).returncode == 0
+    return subprocess.run([PYTHON, "-I", "-c", test], capture_output=True).returncode == 0
 
 
 def sha256(path):
@@ -54,7 +50,7 @@ def status():
     ffmpeg_problem = missing_ffmpeg()
     return {
         "ffmpeg with Whisper and Rubber Band": (not ffmpeg_problem, ffmpeg_problem),
-        "NVIDIA graphics card": (bool(shutil.which("nvidia-smi")), "nvidia-smi was not found"),
+        "NVIDIA graphics card": (bool(find_program("nvidia-smi")), "nvidia-smi was not found"),
         "Python packages (3.5 GB)": (packages_ready(), "not installed yet"),
         "voice model (4.3 GB)": ((VOICE_MODEL / "model.safetensors").exists(), "not downloaded yet"),
         "Whisper model (148 MB)": (WHISPER_MODEL.exists(), "not downloaded yet"),
@@ -68,8 +64,8 @@ def show(state):
 
 def install_packages():
     if not PYTHON.exists():
-        subprocess.run([sys.executable, "-m", "venv", VENV], check=True)
-    pip = [PYTHON, "-m", "pip", "install"]
+        subprocess.run([sys.executable, "-I", "-m", "venv", VENV], check=True)
+    pip = [PYTHON, "-I", "-m", "pip", "install"]      # -I: never load code from the current folder
     subprocess.run([*pip, *TORCH], check=True)
     subprocess.run([*pip, "-r", ROOT / "requirements.txt"], check=True)
     # Without its dependencies: the only one missing from requirements.txt is gradio, for a web page we do not use.
@@ -79,7 +75,7 @@ def install_packages():
 def download_voice():
     code = ("import sys; from huggingface_hub import snapshot_download; "
             "snapshot_download(sys.argv[1], revision=sys.argv[2], local_dir=sys.argv[3])")
-    subprocess.run([PYTHON, "-c", code, VOICE_REPO, VOICE_REVISION, VOICE_MODEL], check=True)
+    subprocess.run([PYTHON, "-I", "-c", code, VOICE_REPO, VOICE_REVISION, VOICE_MODEL], check=True)
 
 
 def download_whisper():

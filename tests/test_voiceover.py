@@ -3,7 +3,7 @@
 Needs numpy, soundfile and librosa, but no graphics card and no models: Whisper's answer is written by
 hand, and tones stand in for a voice. Tests that need ffmpeg are skipped where it is missing."""
 import json
-import shutil
+import os
 import sys
 import tempfile
 import unittest
@@ -18,12 +18,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import common  # noqa: E402
 import fit  # noqa: E402
-import install  # noqa: E402
 import mix  # noqa: E402
+import settings  # noqa: E402
 import speak  # noqa: E402
 
 RATE = common.SAMPLE_RATE
-needs_ffmpeg = unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg is not installed")
+needs_ffmpeg = unittest.skipUnless(settings.find_ffmpeg(), "ffmpeg is not installed")
 
 
 def recording(*parts):
@@ -181,6 +181,29 @@ class Mix(unittest.TestCase):
             self.assertAlmostEqual(sf.info(out).duration, 7, delta=0.02)
 
 
+class Programs(unittest.TestCase):
+    def test_program_in_the_current_folder_is_never_used(self):
+        name = "ffmpeg.exe" if os.name == "nt" else "ffmpeg"
+        before = os.getcwd()
+        with tempfile.TemporaryDirectory() as folder:
+            planted, installed = Path(folder, "videos"), Path(folder, "programs")
+            for place in (planted, installed):
+                place.mkdir()
+                (place / name).write_bytes(b"")
+                (place / name).chmod(0o755)
+            os.chdir(planted)
+            try:
+                path = os.pathsep.join(["", ".", str(planted), str(installed)])
+                with mock.patch.dict(os.environ, {"PATH": path, "FFMPEG": ""}):
+                    self.assertEqual(settings.find_ffmpeg(), str(installed / name))
+                with mock.patch.dict(os.environ, {"PATH": str(planted), "FFMPEG": ""}):
+                    self.assertIsNone(settings.find_ffmpeg())
+                with mock.patch.dict(os.environ, {"FFMPEG": name}), self.assertRaisesRegex(SystemExit, "full path"):
+                    settings.find_ffmpeg()
+            finally:
+                os.chdir(before)
+
+
 class Files(unittest.TestCase):
     def test_example_lines_are_the_example_script(self):
         lines = json.loads((ROOT / "examples" / "lines.json").read_text("utf8"))
@@ -190,10 +213,6 @@ class Files(unittest.TestCase):
 
     def test_voices_are_described_in_words(self):
         self.assertTrue(all(len(common.words(text)) > 15 for text in speak.load_voices().values()))
-
-    def test_scripts_and_installer_agree_on_where_the_models_are(self):
-        self.assertEqual(install.VOICE_MODEL, common.VOICE_MODEL)
-        self.assertEqual(install.WHISPER_MODEL, common.WHISPER_MODEL)
 
     def test_skill_header(self):
         head = (ROOT / "SKILL.md").read_text("utf8").split("---")[1]
