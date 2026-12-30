@@ -4,9 +4,9 @@ A [Claude Code](https://claude.com/claude-code) skill that makes a human-soundin
 
 [![tests](https://github.com/ClaudeTheGoat-max/video-voiceover/actions/workflows/tests.yml/badge.svg)](https://github.com/ClaudeTheGoat-max/video-voiceover/actions/workflows/tests.yml)
 
-[![Top: the take as the voice said it. Bottom: the same take, with every line inside its scene.](docs/timeline.png)](docs/demo.mp4)
+https://github.com/user-attachments/assets/1cab9e3a-be45-41dc-9666-6541592f7005
 
-**[Listen to the example (18 seconds)](docs/demo.mp4)**
+*Turn the sound on (18 seconds, also in [`docs/demo.mp4`](docs/demo.mp4)). Top: the take, as the voice said it. Bottom: the same take, with every line inside its scene. This is what you hear.*
 
 ## Why
 
